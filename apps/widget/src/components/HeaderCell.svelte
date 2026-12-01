@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { getContext } from "svelte";
-	import { resize } from "../helpers/actions/resize";
-	import { getCssName, getStyle } from "../helpers/columnWidth";
+	import { resize } from "../helpers/actions/resize.js";
+	import { getCssName, getStyle } from "../helpers/columnWidth.js";
 	import Filter from "./inlineFilters/Filter.svelte";
 	import { setID, locateID } from "@svar-ui/lib-dom";
 	import type { IRenderColumn } from "@svar-ui/grid-store";
 	import { isColumnMenuIcon } from "@svar-ui/grid-store";
-	import type { TResizeDelta } from "../helpers/actions/resize";
+	import type { TResizeDelta } from "../helpers/actions/resize.js";
 	import type {
 		ICellAction,
 		IColumnMenuContext,
@@ -14,7 +14,7 @@
 		TColumnStyle,
 		TLayoutColumn,
 		TLayoutHeaderCell,
-	} from "../types";
+	} from "../types.js";
 
 	type Props = {
 		cell: TLayoutHeaderCell;
@@ -100,7 +100,11 @@
 	}
 	function collapse(ev?: Event) {
 		ev?.stopPropagation();
-		api.exec("collapse-column", { id: cell.id!, row });
+		let source = 0;
+		for (let i = 0; i < row; i++) {
+			if (!column.header?.[i]?._hidden) source++;
+		}
+		api.exec("collapse-column", { id: cell.id!, row: source });
 	}
 
 	function toggleCollapseColumn(ev: KeyboardEvent) {
@@ -187,6 +191,7 @@
 	{#if showCollapsedContent}
 		<div
 			class="wx-cell {css} {cell.css || ''} wx-collapsed"
+			class:wx-fixed-right={column.fixed && column.fixed.right}
 			{style}
 			role="button"
 			aria-label={`Expand column ${cell.text || ""}`}

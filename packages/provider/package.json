@@ -1,6 +1,6 @@
 {
 	"name": "@svar-ui/grid-data-provider",
-	"version": "2.7.6",
+	"version": "2.7.7",
 	"description": "Data provider and REST proxy for SVAR DataGrid",
 	"license": "MIT",
 	"repository": {

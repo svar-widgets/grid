@@ -6,7 +6,7 @@
 		IRenderColumn,
 		TColumnType,
 	} from "@svar-ui/grid-store";
-	import type { IInnerApi, TColumnStyle } from "../../types";
+	import type { IInnerApi, TColumnStyle } from "../../types.js";
 
 	type Props = {
 		columns: IRenderHeaderCell[][];

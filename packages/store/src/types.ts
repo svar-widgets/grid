@@ -195,7 +195,7 @@ export interface IHeaderCell {
 	css?: string;
 	rowspan?: number;
 	colspan?: number;
-	collapsible?: boolean | "first" | "header";
+	collapsible?: boolean | "first";
 	collapsed?: boolean;
 	vertical?: boolean;
 	autoheight?: boolean;

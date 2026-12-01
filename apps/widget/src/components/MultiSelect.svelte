@@ -6,8 +6,8 @@
 		OptionSuggestDropdown,
 		type TKeydown,
 		type TNavigate,
-	} from "../helpers/core";
-	import type { ICellAction } from "../types";
+	} from "../helpers/core.js";
+	import type { ICellAction } from "../types.js";
 
 	type Props = {
 		value?: TID[];

@@ -6,8 +6,8 @@
 		OptionSuggestDropdown,
 		type TKeydown,
 		type TNavigate,
-	} from "../../helpers/core";
-	import type { IInlineEditorProps } from "../../types";
+	} from "../../helpers/core.js";
+	import type { IInlineEditorProps } from "../../types.js";
 
 	let { editor, onaction, onsave, onapply, oncancel }: IInlineEditorProps =
 		$props();
@@ -53,6 +53,13 @@
 	onMount(() => {
 		node!.focus();
 	});
+
+	function cancelDropdown(ev?: Event) {
+		const target = ev?.target;
+		if (target instanceof Element && target.closest(".wx-cell.wx-editor"))
+			return;
+		oncancel(true);
+	}
 </script>
 
 <input
@@ -67,7 +74,7 @@
 	onready={ready}
 	onselect={updateValue}
 	{...dropdownOptions}
-	oncancel={() => oncancel(true)}
+	oncancel={cancelDropdown}
 >
 	{#snippet children({ option })}
 		{#if template}

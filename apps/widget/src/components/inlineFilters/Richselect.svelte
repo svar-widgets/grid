@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { getContext } from "svelte";
-	import { OptionRichSelect } from "../../helpers/core";
+	import { OptionRichSelect } from "../../helpers/core.js";
 	import { getValue } from "@svar-ui/grid-store";
 	import type { IOption } from "@svar-ui/grid-store";
-	import type { IInlineFilterProps, IInnerApi } from "../../types";
+	import type { IInlineFilterProps, IInnerApi } from "../../types.js";
 
 	let { filter, column, action, filterValue }: IInlineFilterProps = $props();
 

@@ -1,5 +1,5 @@
 import type { Component } from "svelte";
-import type { IInlineEditorProps } from "../../types";
+import type { IInlineEditorProps } from "../../types.js";
 import Text from "./Text.svelte";
 import Combo from "./Combo.svelte";
 import Datepicker from "./Datepicker.svelte";

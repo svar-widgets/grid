@@ -10,7 +10,7 @@
 		TColumnStyle,
 		TLayoutColumn,
 		TLayoutHeaderCell,
-	} from "../types";
+	} from "../types.js";
 
 	type Props = {
 		deltaLeft: number;
@@ -48,6 +48,8 @@
 				res.push([]);
 				columns.forEach((col, ci) => {
 					const cell: TLayoutHeaderCell = { ...col[type]![ri] };
+					// center spans can be cut by virtual rendering, they must not hide split right columns
+					if (col.fixed && col.fixed.right === -1) inSpan = 0;
 					if (!inSpan) {
 						cell.left = left;
 						res[ri].push(cell);
@@ -78,7 +80,7 @@
 	const hasSplit = $derived($split?.left || $split?.right);
 
 	function getColumn(id: TID | undefined) {
-		return columns.find(c => c.id === id) as TLayoutColumn;
+		return columns.find(c => c.id === id);
 	}
 
 	function isLast(cell: TLayoutHeaderCell, ind: number) {
@@ -112,21 +114,23 @@
 		>
 			{#each row as cell (cell.id)}
 				{@const column = getColumn(cell.id)}
-				{#if type === "header"}
-					<HeaderCell
-						{cell}
-						{columnStyle}
-						{column}
-						row={i}
-						lastRow={isLast(cell, i)}
-						{bodyHeight}
-						sortRow={isSort(cell, i, column)}
-						{hasSplit}
-						{deltaLeft}
-						{...restProps}
-					/>
-				{:else}
-					<FooterCell {cell} {columnStyle} {column} row={i} />
+				{#if column}
+					{#if type === "header"}
+						<HeaderCell
+							{cell}
+							{columnStyle}
+							{column}
+							row={i}
+							lastRow={isLast(cell, i)}
+							{bodyHeight}
+							sortRow={isSort(cell, i, column)}
+							{hasSplit}
+							{deltaLeft}
+							{...restProps}
+						/>
+					{:else}
+						<FooterCell {cell} {columnStyle} {column} row={i} />
+					{/if}
 				{/if}
 			{/each}
 		</div>

@@ -6,8 +6,8 @@
 		OptionSuggestDropdown,
 		type TKeydown,
 		type TNavigate,
-	} from "../../helpers/core";
-	import type { IInlineEditorProps } from "../../types";
+	} from "../../helpers/core.js";
+	import type { IInlineEditorProps } from "../../types.js";
 
 	let { editor, onaction, onsave, onapply, oncancel }: IInlineEditorProps =
 		$props();

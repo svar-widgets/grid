@@ -2,7 +2,7 @@
 	import { onMount } from "svelte";
 
 	import { Calendar, Dropdown } from "@svar-ui/svelte-core";
-	import type { IInlineEditorProps } from "../../types";
+	import type { IInlineEditorProps } from "../../types.js";
 
 	let { editor, onaction, onsave, onapply, oncancel }: IInlineEditorProps =
 		$props();

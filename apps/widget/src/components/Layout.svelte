@@ -2,29 +2,29 @@
 	import { getContext, tick, onMount, untrack, type Component } from "svelte";
 	import type { IPublicWritable, TID } from "@svar-ui/lib-state";
 	import type { IRow, ISplitConfig, TColumnType } from "@svar-ui/grid-store";
-	import { onresize } from "../helpers/actions/onresize";
+	import { onresize } from "../helpers/actions/onresize.js";
 	import {
 		reorder as drag,
 		getOffset,
 		type IDragContext,
 		type TPointer,
-	} from "../helpers/actions/reorder";
+	} from "../helpers/actions/reorder.js";
 	import {
 		resetAutoScroll,
 		tryAutoScroll,
 		type IDragScrollConfig,
-	} from "../helpers/actions/dragscroll";
+	} from "../helpers/actions/dragscroll.js";
 	import {
 		resize as resizeRowAction,
 		type TResizeDelta,
-	} from "../helpers/actions/resize";
+	} from "../helpers/actions/resize.js";
 	import type {
 		IInnerApi,
 		TCellStyle,
 		TColumnStyle,
 		TLayoutColumn,
 		TRowStyle,
-	} from "../types";
+	} from "../types.js";
 	import {
 		clickOutside,
 		delegateClick,
@@ -353,10 +353,12 @@
 	);
 	// $inspect(globalWidth, "globalWidth");
 
+	// cap the collapsed header at the rows, or at the viewport when they overflow
 	const bodyContentHeight = $derived(
-		footerHeight
-			? Math.min(bodyClientHeight + 1, visibleRowsHeight - +footer)
-			: visibleRowsHeight
+		Math.min(
+			bodyClientHeight + 1,
+			visibleRowsHeight - (footerHeight ? 1 : 0)
+		)
 	);
 
 	// request data if necessary
@@ -482,11 +484,21 @@
 			api.exec("scroll-to", { top, left });
 	}
 
+	function inEditor(ev: MouseEvent) {
+		const target = ev.target;
+		return (
+			target instanceof Element &&
+			!!target.closest(".wx-cell.wx-editor")
+		);
+	}
+
 	function lockSelection(ev: MouseEvent) {
 		// we prevent default on mousedown reaction to stop the unwanted text selection
 		// in the same time we need to have focus-in, so trigger it manually
 		//
 		// in future, it will be optimal to block text selection directly, without affecting focus related event
+		// mousedown inside an open editor must keep focus on its input
+		if (inEditor(ev)) return;
 		if (ev.shiftKey) ev.preventDefault();
 		tableNode.focus();
 	}
@@ -497,14 +509,17 @@
 
 	let postDrag: ReturnType<typeof setTimeout> | number;
 	let movementY: number | null;
+	let dragFocus: { row: string; column: string } | null = null;
 
 	const bodyClickHandlers = {
 		dblclick: (id: TID, ev: MouseEvent) => {
-			const data = { id, column: locateID(ev, "data-col-id") };
-			api.exec("open-editor", data);
+			if (inEditor(ev)) return;
+			const column = locateID(ev, "data-col-id");
+			if (!column) return;
+			api.exec("open-editor", { id, column });
 		},
 		click: (id: TID, ev: MouseEvent) => {
-			if (postDrag) return;
+			if (postDrag || inEditor(ev)) return;
 			const column = locateID(ev, "data-col-id");
 			if ($focusCell?.row !== id || $focusCell?.column !== column)
 				api.exec("focus-cell", {
@@ -653,6 +668,18 @@
 
 					movementY = ev.clientY;
 
+					const active = document.activeElement as HTMLElement | null;
+					if (
+						!dragFocus &&
+						active?.dataset.rowId &&
+						tableNode.contains(active)
+					) {
+						dragFocus = {
+							row: active.dataset.rowId,
+							column: active.dataset.colId!,
+						};
+					}
+
 					api.exec("move-item", {
 						id: from,
 						target: to,
@@ -684,6 +711,16 @@
 
 		dragItem = dragNode = movementY = null;
 		resetAutoScroll(context);
+
+		const focus = dragFocus;
+		dragFocus = null;
+		if (focus) {
+			tick().then(() => {
+				if (tableNode.contains(document.activeElement)) return;
+				const s = `.wx-cell[data-row-id="${focus.row}"][data-col-id="${focus.column}"]`;
+				tableNode.querySelector<HTMLElement>(s)?.focus();
+			});
+		}
 	}
 
 	// for header and footer (e.g. type): include visible spans

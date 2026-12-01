@@ -15,7 +15,7 @@
 	import type { IApi, ICheckableItem, IRenderColumn } from "@svar-ui/grid-store";
 	import type { TID } from "@svar-ui/lib-state";
 	import HeaderMenuItem from "./HeaderMenuItem.svelte";
-	import type { IColumnMenuContext } from "../../types";
+	import type { IColumnMenuContext } from "../../types.js";
 
 	import { locale, type ILocale, type TPosition } from "@svar-ui/lib-dom";
 	import { en } from "@svar-ui/grid-locales";

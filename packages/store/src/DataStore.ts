@@ -1364,7 +1364,10 @@ export default class DataStore extends Store<IData> {
 					col.width = 36;
 					cell.vertical = true;
 
-					const diff = header.length - r;
+					// each cell is one header row, and rowspan adds the rows it covers
+					const diff = header
+						.slice(r)
+						.reduce((sum, h) => sum + (h.rowspan || 1), 0);
 					header = header.slice(0, r + 1);
 					header[r].rowspan = diff;
 				}
@@ -1422,7 +1425,7 @@ export default class DataStore extends Store<IData> {
 				// fill neighboring columns as well for headers with colspans and rowspans
 				for (let c = 1; c < row.colspan; c++) {
 					const nextColRows = columns[index + c][type];
-					(nextColRows as any[]).splice(i + r, 0, {});
+					(nextColRows as any[]).splice(i + r, 0, { _hidden: true });
 				}
 			}
 

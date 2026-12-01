@@ -1,3 +1,17 @@
+## 2.7.7
+
+### Fixes
+
+- Double click in an open inline editor jumps to the first editable column
+- Error when an inline editor is saved after it has been closed
+- Error in the header or footer when a column is removed
+- Focus leaves the dragged row after a drop
+- Collapsed columns have wrong height in headers with rowspan
+- Header cells of the right split disappear when header spans are scrolled out of view
+- A collapsed column overflows the last row when the grid has no footer
+- A collapsed column in the right split isn't styled as fixed
+- Module resolution breaks in strict ESM setups
+
 ## 2.7.6
 
 ### Updates

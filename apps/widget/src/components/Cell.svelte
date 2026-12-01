@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getContext, untrack, type Snippet } from "svelte";
-	import { getStyle } from "../helpers/columnWidth";
+	import { getStyle } from "../helpers/columnWidth.js";
 	import { getRenderValue } from "@svar-ui/grid-store";
 	import type { IColumn, IRow } from "@svar-ui/grid-store";
 	import { setID } from "@svar-ui/lib-dom";
@@ -10,7 +10,7 @@
 		TCellStyle,
 		TColumnStyle,
 		TLayoutColumn,
-	} from "../types";
+	} from "../types.js";
 
 	type Props = {
 		row: IRow;
@@ -122,8 +122,7 @@
 		{:else}
 			<i class="wx-draggable-stub"></i>
 		{/if}
-	{/if}
-	{#if column.treetoggle}
+	{/if}{#if column.treetoggle}
 		<span style="margin-left:{row.$level * 28}px;"></span>
 		{#if row.$count}
 			<i
@@ -133,8 +132,7 @@
 					: 'right'}"
 			></i>
 		{/if}
-	{/if}
-	{#if column.cell}
+	{/if}{#if column.cell}
 		<column.cell
 			{api}
 			{row}

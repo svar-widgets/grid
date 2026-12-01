@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { DatePicker as CoreDatePicker } from "@svar-ui/svelte-core";
-	import type { IInlineFilterProps } from "../../types";
+	import type { IInlineFilterProps } from "../../types.js";
 
 	let { filter, column, action, filterValue }: IInlineFilterProps = $props();
 

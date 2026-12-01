@@ -8,7 +8,7 @@
 		TCellStyle,
 		TColumnStyle,
 		TRowStyle,
-	} from "../../types";
+	} from "../../types.js";
 
 	type Props = {
 		config: IPrintConfig;

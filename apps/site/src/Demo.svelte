@@ -7,9 +7,10 @@
 		popupContainer,
 		Button,
 		Segmented,
+		Tabs,
 	} from "@svar-ui/svelte-core";
 	import type { Component, ComponentProps, Snippet } from "svelte";
-	import Main from "./Main.svelte";
+	import Main, { demos } from "./Main.svelte";
 	import LogoIcon from "./icons/Logo.svelte";
 	import WillowDarkIcon from "./icons/WillowDark.svelte";
 	import WillowIcon from "./icons/Willow.svelte";
@@ -21,6 +22,9 @@
 
 	let { productLink, publicName }: Props = $props();
 	let skin = $state("willow");
+	let demo = $state(demos[0].id);
+	let expanded = $state(false);
+	let hostReady = $state(false);
 
 	const isStandalone = $state(window.self === window.top);
 	// the link is set once, when the page starts
@@ -31,13 +35,11 @@
 		{
 			id: "willow",
 			label: "Willow",
-			component: Willow,
 			icon: WillowIcon,
 		},
 		{
 			id: "willow-dark",
 			label: "Dark",
-			component: WillowDark,
 			icon: WillowDarkIcon,
 		},
 	];
@@ -58,39 +60,64 @@
 	function changeSkin({ value }: { value: string | number }) {
 		skin = value as string;
 	}
+
+	function toggleExpand() {
+		window.parent.postMessage(
+			{ type: "svar-demo:expand", expanded: !expanded },
+			"*"
+		);
+	}
+
+	$effect(() => {
+		if (isStandalone) return;
+		const onMessage = (e: MessageEvent) => {
+			if (e.source !== window.parent) return;
+			const { type, expanded: value } = e.data || {};
+			if (type === "svar-demo:host") hostReady = true;
+			else if (type === "svar-demo:state") expanded = !!value;
+		};
+		window.addEventListener("message", onMessage);
+		window.parent.postMessage({ type: "svar-demo:ready" }, "*");
+		return () => window.removeEventListener("message", onMessage);
+	});
 </script>
 
 <Willow />
 <WillowDark />
 
-<div
-	class="wx-willow-theme content"
-	class:standalone={isStandalone}
-	use:popupContainer
->
+<div class="wx-{skin}-theme content" use:popupContainer>
 	<Locale>
 		<Globals>
 			<div class="header">
-				{#if isStandalone}
-					<div class="header-content">
-						<div class="btn-box">
-							<Button
-								type="secondary"
-								css="btn-back"
-								icon="wxi-angle-left"
-								onclick={goBack}
-							>
-								<div class="btn-back-content">
-									<LogoIcon />
-									<span>Go to {publicName} page</span>
-								</div>
-							</Button>
+				<div class="header-content">
+					<div class="start">
+						{#if isStandalone}
+							<div class="btn-box">
+								<Button
+									type="secondary"
+									css="btn-back"
+									icon="wxi-angle-left"
+									onclick={goBack}
+								>
+									<div class="btn-back-content">
+										<LogoIcon />
+										<span>Go to {publicName} page</span>
+									</div>
+								</Button>
+							</div>
+						{/if}
+						<div class="tabs-box">
+							<Tabs
+								options={demos}
+								bind:value={demo}
+								css="demo-tabs"
+							/>
 						</div>
-						<h1>SVAR Svelte {publicName} - Live Demo</h1>
 					</div>
-				{/if}
-				<div class="header-actions">
-					<div class="segmented-box">
+					{#if isStandalone || expanded}
+						<h1>SVAR Svelte {publicName} - Live Demo</h1>
+					{/if}
+					<div class="controls">
 						<SkinSegmented
 							value={skin}
 							options={skins}
@@ -103,11 +130,20 @@
 								<span>{option.label}</span>
 							{/snippet}
 						</SkinSegmented>
+						{#if hostReady}
+							<Button
+								type="secondary"
+								css="btn-fullscreen"
+								title={expanded ? "Collapse" : "Expand"}
+								icon={expanded ? "wxi-collapse" : "wxi-expand"}
+								onclick={toggleExpand}
+							/>
+						{/if}
 					</div>
 				</div>
 			</div>
-			<div class="wx-{skin}-theme main-content">
-				<Main />
+			<div class="main-content">
+				<Main {demo} />
 			</div>
 		</Globals>
 	</Locale>
@@ -121,74 +157,74 @@
 		height: 100%;
 		width: 100%;
 		overflow: hidden;
+		background: var(--wx-background);
+		color: var(--wx-color-font);
 	}
 
 	.header :global(*) {
 		font-family: Roboto, Arial, Helvetica, sans-serif;
 	}
 
-	.header > div {
-		height: 56px;
-		display: flex;
-		padding: 10px 16px;
-	}
 	.header-content {
+		height: 56px;
+		padding: 10px 16px;
+		border-bottom: var(--wx-border);
+		display: grid;
+		grid-template-columns: 1fr minmax(0, auto) 1fr;
 		align-items: center;
-		justify-content: center;
-		position: relative;
-		border-bottom: 1px solid #ebebeb;
+		gap: 16px;
 	}
 
 	.header-content h1 {
+		grid-column: 2;
 		font-size: 16px;
 		font-weight: 500;
 		line-height: 24px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
-	.header-actions {
-		justify-content: flex-end;
+	.start {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		min-width: 0;
 	}
 
 	.btn-box {
-		position: absolute;
-		left: 16px;
+		flex-shrink: 0;
 	}
 
-	.btn-box {
-		:global(button.btn-back) {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			gap: 8px;
-			padding: 6px;
-			font-weight: 500;
-			font-size: 14px;
-			line-height: 18px;
-			border: 1px solid #ebebeb;
-			color: #2c2f3c;
-
-			&:hover,
-			&:focus {
-				border: 1px solid #ebebeb;
-				background: #f7f7f7;
-			}
-		}
-
-		:global(button.btn-back i) {
-			opacity: 1;
-		}
-
-		:global(button.btn-back .btn-back-content) {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			gap: 4px;
-		}
+	.tabs-box {
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
 	}
 
-	.segmented-box {
+	.tabs-box :global(*) {
+		font-family:
+			Open Sans,
+			Arial,
+			Helvetica,
+			sans-serif;
+	}
+
+	.tabs-box :global(.demo-tabs button) {
+		white-space: nowrap;
+	}
+
+	.controls {
+		grid-column: 3;
+		justify-self: end;
+		display: flex;
+		align-items: center;
+		gap: 16px;
+	}
+
+	.controls {
 		:global(.segmented-themes) {
-			height: 36px;
+			height: 32px;
 			padding: 2px;
 			border-radius: 4px;
 		}
@@ -207,8 +243,8 @@
 			border-radius: 2px;
 			font-weight: 500;
 			color: var(--wx-color-font);
-			background: #fff;
 			box-shadow: 0px 0px 7px 0px rgba(66, 69, 76, 0.07);
+			background: var(--wx-background);
 		}
 
 		:global(.segmented-themes button span) {
@@ -218,37 +254,77 @@
 			height: 16px;
 			width: 16px;
 		}
+
+		:global(button.btn-fullscreen) {
+			width: 32px;
+			height: 32px;
+			padding: 0;
+			border: var(--wx-border);
+			color: var(--wx-color-font);
+
+			&:hover,
+			&:focus {
+				background: var(--wx-background-alt);
+			}
+		}
+	}
+
+	.btn-box {
+		:global(button.btn-back) {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			padding: 6px;
+			font-weight: 500;
+			font-size: 14px;
+			line-height: 18px;
+			border: var(--wx-border);
+			color: var(--wx-color-font);
+
+			&:hover,
+			&:focus {
+				border: var(--wx-border);
+				background: var(--wx-background-alt);
+			}
+		}
+
+		:global(button.btn-back i) {
+			opacity: 1;
+		}
+
+		:global(button.btn-back .btn-back-content) {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 4px;
+		}
+	}
+
+	.wx-willow-dark-theme
+		.controls
+		:global(.segmented-themes button.wx-selected) {
+		background: var(--wx-color-primary);
 	}
 
 	.main-content {
 		height: calc(100% - 56px);
-		padding: 0px 16px 16px 16px;
+		padding: 16px;
 	}
-	.standalone .main-content {
-		height: calc(100% - 112px);
+
+	@media (max-width: 1399px) {
+		.header-content {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.header-content h1 {
+			display: none;
+		}
+		.controls {
+			grid-column: 2;
+		}
 	}
 
 	@media (max-width: 767px) {
-		.segmented-box {
-			:global(.segmented-themes button span) {
-				display: none;
-			}
-
-			:global(div.segmented-themes button) {
-				padding: 2px 7px;
-			}
-			:global(div.segmented-themes button svg) {
-				height: 24px;
-				width: 24px;
-			}
-
-			:global(div.segmented-themes button) {
-				padding: 2px 7px;
-			}
-			:global(div.segmented-themes) {
-				height: 44px;
-			}
-		}
 		.btn-box :global(button.btn-back) {
 			justify-content: center;
 			width: 36px;
@@ -258,14 +334,8 @@
 		.btn-box :global(button.btn-back > .btn-back-content) {
 			display: none;
 		}
-		.header h1 {
-			white-space: nowrap;
-		}
-		.header .header-actions {
-			height: 68px;
-		}
-		.standalone .main-content {
-			height: calc(100% - 124px);
+		.controls :global(.segmented-themes button span) {
+			display: none;
 		}
 	}
 </style>

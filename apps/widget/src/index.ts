@@ -18,7 +18,7 @@ import { setEnv } from "@svar-ui/lib-dom";
 import { env } from "@svar-ui/lib-svelte";
 setEnv(env);
 
-export { registerInlineEditor } from "./components/inlineEditors/editors";
+export { registerInlineEditor } from "./components/inlineEditors/editors.js";
 
 export {
 	Grid,
@@ -44,4 +44,4 @@ export type {
 	IColumnConfig,
 	IInlineEditorProps,
 	GridActions,
-} from "./types";
+} from "./types.js";

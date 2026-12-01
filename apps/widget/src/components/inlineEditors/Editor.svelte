@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { getContext } from "svelte";
-	import { getStyle } from "../../helpers/columnWidth";
-	import { editors } from "./editors";
+	import { getStyle } from "../../helpers/columnWidth.js";
+	import { editors } from "./editors.js";
 	import { getValue } from "@svar-ui/grid-store";
 	import { isSame } from "@svar-ui/lib-state";
 	import type { TID } from "@svar-ui/lib-state";
 	import type { IRenderColumn, IRow } from "@svar-ui/grid-store";
-	import type { ICellAction, IInnerApi } from "../../types";
+	import type { ICellAction, IInnerApi } from "../../types.js";
 
 	type Props = {
 		column: IRenderColumn;
@@ -22,12 +22,15 @@
 
 	// ignoreFocus can be a flag or the click event that closed the editor
 	function save(ignoreFocus?: unknown) {
+		const current = api.getState().editor;
+		if (!current) return;
 		const cell = getCell(ignoreFocus);
-		const isSameValue = isSame(getValue(row, column), $editor!.value);
+		const isSameValue = isSame(getValue(row, column), current.value);
 		closeEditor(isSameValue, cell);
 	}
 
 	function cancel(ignoreFocus?: unknown) {
+		if (!api.getState().editor) return;
 		const cell = getCell(ignoreFocus);
 		closeEditor(true, cell);
 	}
@@ -47,9 +50,10 @@
 	}
 
 	function getCell(ignoreFocus: unknown): TFocusCell {
-		return ignoreFocus
+		const current = api.getState().editor;
+		return ignoreFocus || !current
 			? null
-			: { row: $editor!.id, column: $editor!.column };
+			: { row: current.id, column: current.column };
 	}
 
 	function keyHandler(ev: KeyboardEvent) {
@@ -81,7 +85,6 @@
 	});
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
 	class="wx-cell wx-editor"
@@ -93,8 +96,6 @@
 			: true
 		: undefined}
 	tabindex="-1"
-	onclick={ev => ev.stopPropagation()}
-	ondblclick={ev => ev.stopPropagation()}
 	onkeydown={keyHandler}
 >
 	<SvelteComponent

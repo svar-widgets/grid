@@ -1,5 +1,5 @@
-import { getPos } from "./reorder";
-import type { IDragContext, IScrollState, TPointer } from "./reorder";
+import { getPos } from "./reorder.js";
+import type { IDragContext, IScrollState, TPointer } from "./reorder.js";
 
 const SCROLL_SPEED_DELTA = 0.004;
 

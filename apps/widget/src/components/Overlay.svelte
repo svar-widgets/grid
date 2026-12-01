@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getContext, type Component } from "svelte";
-	import type { IInnerApi } from "../types";
+	import type { IInnerApi } from "../types.js";
 
 	type Props = {
 		overlay?: string | Component<any> | null;

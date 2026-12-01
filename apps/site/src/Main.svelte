@@ -1,120 +1,80 @@
-<script lang="ts">
-	import { Grid, type IColumn, type IColumnConfig } from "@svar-ui/svelte-grid";
-	import { getData } from "./data/index";
-	import CheckboxCell from "./components/CheckboxCell.svelte";
-	import StatusCell from "./components/StatusCell.svelte";
-	import AssignCell from "./components/AssignCell.svelte";
-	import TagsCell from "./components/TagsCell.svelte";
-	import StatusStub from "./components/StatusStub.svelte";
+<script lang="ts" module>
+	import Tasks from "./demos/Tasks.svelte";
+	import Employees from "./demos/Employees.svelte";
+	import Trading from "./demos/Trading.svelte";
 
-	const { data, statuses } = getData();
-
-	function columnStyle(col: IColumn) {
-		if (col.id == "id") return "checkbox-cell";
-		if (col.id == "taskName") return "task-cell";
-		return "";
-	}
-
-	const columns: IColumnConfig[] = [
-		{
-			id: "id",
-			cell: CheckboxCell,
-			width: 52,
-		},
-		{
-			id: "taskName",
-			header: "Task name",
-			// width: 309,
-			flexgrow: 1,
-			treetoggle: true,
-			sort: true,
-		},
-		{
-			id: "status",
-			resize: true,
-			header: "Status",
-			cell: StatusCell,
-			width: 133,
-			editor: {
-				type: "richselect",
-				config: { cell: StatusStub },
-			},
-			options: statuses,
-		},
-		{
-			id: "assign",
-			header: "Assign",
-			cell: AssignCell,
-			width: 219,
-		},
-		{
-			id: "due",
-			header: "Due",
-			width: 204,
-			template: v =>
-				v
-					? v.toLocaleString("en-US", {
-							year: "numeric",
-							month: "long",
-							day: "numeric",
-						})
-					: "",
-			editor: "datepicker",
-		},
-		{
-			id: "tags",
-			header: "Tags",
-			cell: TagsCell,
-			width: 211,
-		},
+	export const demos = [
+		{ id: "employees", label: "Employees", component: Employees },
+		{ id: "tasks", label: "Tasks", component: Tasks },
+		{ id: "trading", label: "Live Trading", component: Trading },
 	];
 </script>
 
-<div class="demo">
-	<Grid
-		sizes={{ rowHeight: 73 }}
-		{data}
-		{columns}
-		select={false}
-		tree={true}
-		{columnStyle}
-	/>
+<script lang="ts">
+	type Props = {
+		demo: string;
+	};
+
+	let { demo }: Props = $props();
+	const active = $derived(
+		demos.some(d => d.id === demo) ? demo : demos[0].id
+	);
+</script>
+
+<div class="demo-wrapper">
+	<div class="demo-scroll">
+		{#each demos as d (d.id)}
+			<div class="demo-page" class:hidden={d.id !== active}>
+				{#if d.component === Trading}
+					<Trading active={d.id === active} />
+				{:else}
+					<d.component />
+				{/if}
+			</div>
+		{/each}
+	</div>
 </div>
 
 <style>
-	:global(.demo .wx-cell) {
-		word-break: normal;
-		white-space: normal;
-		border-right: none;
+	.demo-wrapper {
+		height: 100%;
+		margin: 0 auto;
+		overflow-x: auto;
+		overflow-y: hidden;
 	}
-
-	:global(.demo .checkbox-cell) {
-		padding: 12px 12px 12px 16px;
+	.demo-scroll {
+		position: relative;
+		min-width: 960px;
+		height: 100%;
 	}
-
-	:global(.demo .wx-body .task-cell) {
-		padding-left: 4px;
+	.demo-page {
+		position: absolute;
+		inset: 0;
 	}
-
-	:global(.demo .wx-cell:not(:last-child)) {
-		border-right: none;
+	.demo-page.hidden {
+		visibility: hidden;
 	}
-	/*wx-color-background-alt from new tokens*/
-	:global(.demo .wx-row:hover) {
-		background-color: #f7f7f7;
+	:global(.demo-grid) {
+		box-sizing: border-box;
+		height: 100%;
+		padding: 0 2px 2px 0;
 	}
-	:global(.demo .wx-table-box.wx-active .wx-row.wx-selected:hover) {
-		background-color: #f7f7f7;
+	:global(.demo-grid.centered .wx-body .wx-cell:not(.wx-editor)) {
+		padding-block: 0;
+		line-height: calc(var(--row-height) - 1px);
 	}
-	:global(.wx-willow-dark-theme .demo .wx-row:hover) {
-		background-color: #2f343c;
+	:global(.demo-grid.centered .wx-editor > .wx-value) {
+		padding-block: 0;
+		line-height: calc(var(--row-height) - 3px);
 	}
-	:global(
-		.wx-willow-dark-theme
-			.demo
-			.wx-table-box.wx-active
-			.wx-row.wx-selected:hover
-	) {
-		background-color: #2f343c;
+	:global(.demo-grid.centered .wx-editor .wx-multiselect) {
+		line-height: normal;
+	}
+	:global(.demo-grid .wx-cell.right) {
+		justify-content: flex-end;
+		text-align: right;
+	}
+	:global(.demo-grid .wx-header .wx-cell.right .wx-text) {
+		flex: 1;
 	}
 </style>

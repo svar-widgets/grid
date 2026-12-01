@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { clickOutside } from "@svar-ui/lib-dom";
 	import type { TID } from "@svar-ui/lib-state";
-	import type { IInlineEditorProps } from "../../types";
+	import type { IInlineEditorProps } from "../../types.js";
 	import MultiSelectInput from "../MultiSelect.svelte";
 
 	let { editor, onaction, onsave, onapply }: IInlineEditorProps = $props();

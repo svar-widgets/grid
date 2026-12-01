@@ -4,7 +4,7 @@
 	import { en } from "@svar-ui/grid-locales";
 	import type { ILocale } from "@svar-ui/lib-dom";
 	import type { TID } from "@svar-ui/lib-state";
-	import type { IInlineFilterProps } from "../../types";
+	import type { IInlineFilterProps } from "../../types.js";
 	import MultiSelectInput from "../MultiSelect.svelte";
 
 	let { filter, column, action, filterValue }: IInlineFilterProps = $props();

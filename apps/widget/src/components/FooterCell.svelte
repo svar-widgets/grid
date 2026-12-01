@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { getContext } from "svelte";
 	import type { IRenderColumn, IRenderHeaderCell } from "@svar-ui/grid-store";
-	import { getStyle, getCssName } from "../helpers/columnWidth";
-	import type { ICellAction, IInnerApi, TColumnStyle } from "../types";
+	import { getStyle, getCssName } from "../helpers/columnWidth.js";
+	import type { ICellAction, IInnerApi, TColumnStyle } from "../types.js";
 
 	const api = getContext<IInnerApi>("grid-store");
 

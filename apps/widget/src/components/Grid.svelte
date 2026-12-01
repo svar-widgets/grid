@@ -29,7 +29,7 @@
 		TCellStyle,
 		TColumnStyle,
 		TRowStyle,
-	} from "../types";
+	} from "../types.js";
 
 	// ui
 	import Layout from "./Layout.svelte";

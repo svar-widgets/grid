@@ -5,8 +5,8 @@
 		IRenderColumn,
 		TMethodsConfig,
 	} from "@svar-ui/grid-store";
-	import type { IInnerApi } from "../../types";
-	import { filters } from "./filters";
+	import type { IInnerApi } from "../../types.js";
+	import { filters } from "./filters.js";
 
 	type Props = {
 		filter: IHeaderFilter;

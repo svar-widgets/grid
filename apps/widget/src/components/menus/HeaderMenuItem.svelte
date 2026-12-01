@@ -6,6 +6,7 @@
 	let { item }: Props = $props();
 </script>
 
+<!-- prettier-ignore -->
 <div
 	tabindex="-1"
 	role="menuitem"
@@ -15,8 +16,8 @@
 >
 	<div class="wx-icon" class:wx-hidden={!!item.hidden}>
 		<i class="wxi-eye"></i>
-	</div>
-	<span>{item.text}</span>
+	</div
+	><span>{item.text}</span>
 </div>
 
 <style>

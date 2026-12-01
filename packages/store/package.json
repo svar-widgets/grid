@@ -1,6 +1,6 @@
 {
 	"name": "@svar-ui/grid-store",
-	"version": "2.7.6",
+	"version": "2.7.7",
 	"description": "State and models for SVAR DataGrid",
 	"license": "MIT",
 	"repository": {

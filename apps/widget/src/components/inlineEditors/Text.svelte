@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import { clickOutside } from "@svar-ui/lib-dom";
-	import type { IInlineEditorProps } from "../../types";
+	import type { IInlineEditorProps } from "../../types.js";
 
 	let { editor, onsave, onapply }: IInlineEditorProps = $props();
 
