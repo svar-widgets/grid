@@ -353,11 +353,16 @@
 	);
 	// $inspect(globalWidth, "globalWidth");
 
+	// a 1px border is one device pixel. Page zoom changes that width, and a full pixel covers the footer line.
+	const devicePixel = $derived(
+		typeof window === "undefined" ? 1 : 1 / (window.devicePixelRatio || 1)
+	);
+
 	// cap the collapsed header at the rows, or at the viewport when they overflow
 	const bodyContentHeight = $derived(
 		Math.min(
-			bodyClientHeight + 1,
-			visibleRowsHeight - (footerHeight ? 1 : 0)
+			bodyClientHeight + devicePixel,
+			visibleRowsHeight - (footerHeight ? devicePixel : 0)
 		)
 	);
 
@@ -487,8 +492,7 @@
 	function inEditor(ev: MouseEvent) {
 		const target = ev.target;
 		return (
-			target instanceof Element &&
-			!!target.closest(".wx-cell.wx-editor")
+			target instanceof Element && !!target.closest(".wx-cell.wx-editor")
 		);
 	}
 

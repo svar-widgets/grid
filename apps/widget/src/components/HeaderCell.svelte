@@ -156,11 +156,11 @@
 			: ""
 	);
 
-	let collapsedTextStyle = $derived(
-		showCollapsedContent
-			? `top:-${bodyHeight! / 2}px;position:absolute;`
-			: ""
-	);
+	const collapsedTextStyle = $derived.by(() => {
+		if (!showCollapsedContent || !(bodyHeight! > 0)) return "";
+		const center = (cell.height ?? 0) + bodyHeight! / 2;
+		return `top:${center}px;max-height:${center}px;`;
+	});
 
 	let style = $derived(
 		getStyle(
@@ -318,6 +318,12 @@
 	.wx-cell:focus {
 		outline: 1px solid var(--wx-color-primary);
 		outline-offset: -1px;
+	}
+
+	/* the bar reaches the footer, so an outline there is covered by the footer line */
+	.wx-cell.wx-collapsed:focus {
+		outline: none;
+		box-shadow: inset 0 0 0 1px var(--wx-color-primary);
 	}
 
 	:global(.wx-print-cell-header) {
@@ -495,6 +501,17 @@
 	}
 	.wx-collapsed {
 		position: relative;
+		overflow: hidden;
+	}
+	/* keep the rotated label inside this cell, so it cannot cover the header above or the footer */
+	.wx-collapsed.wx-vertical .wx-text {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: max-content;
+		height: auto;
+		max-height: calc(100% - 16px);
+		transform: translate(-50%, -100%) rotate(-180deg);
 	}
 	.wx-collapse i {
 		margin-right: 4px;

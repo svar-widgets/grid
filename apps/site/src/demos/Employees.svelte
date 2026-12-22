@@ -30,7 +30,7 @@
 				"Employee",
 				{ filter: { type: "text", config: { clear: true } } },
 			],
-			width: 260,
+			width: 230,
 			cell: PersonCell,
 		},
 		{
@@ -44,7 +44,7 @@
 		{
 			id: "roles",
 			header: ["Roles", { filter: "multiselect" }],
-			width: 210,
+			width: 190,
 			options: roles,
 			cell: TagCell,
 			editor: { type: "multiselect", config: { cell: TagOption } },
@@ -58,7 +58,7 @@
 		{
 			id: "salary",
 			header: [{ text: "Salary", rowspan: 2 }],
-			width: 120,
+			width: 100,
 			template: v => formatMoney(v),
 			editor: { type: "text", config: { type: "number" } },
 			setter: (row, value) => {

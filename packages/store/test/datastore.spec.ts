@@ -8,7 +8,7 @@ import {
 	test,
 } from "vite-plus/test";
 import { DataStore, IHeaderCell, ISearchValue, IRow } from "../src/index";
-import { getData, shuffle, sortByWeight } from "./stubs/data";
+import { getData, shuffle, sortByWeight, defaultSizes } from "./stubs/data";
 import { writable } from "./stubs/writable";
 import {
 	findById,
@@ -2947,6 +2947,141 @@ describe("datastore", () => {
 			const ids = columns.map(c => c.id);
 			expect(ids).to.deep.eq(["col1", "col2", "col3", "col4", "col5"]);
 			expect(split?.left || 0).to.eq(0);
+		});
+	});
+
+	describe("editor", () => {
+		function initEditable(editor: any) {
+			const data = Array.from({ length: 5 }, (_, i) => ({
+				id: i + 1,
+				name: `Row ${i + 1}`,
+			}));
+			const columns = [
+				{ id: "id", header: "ID" },
+				{ id: "name", header: "Name", editor },
+			];
+			store = new DataStore(writable);
+			store.init({
+				data,
+				columns,
+				sizes: defaultSizes,
+				split: { left: 0 },
+			});
+			return { data, columns };
+		}
+
+		test("closes editor when columns make the cell non-editable", () => {
+			const { data, columns } = initEditable("text");
+			store.in.exec("open-editor", { id: 1, column: "name" });
+			expect(store.getState().editor).toMatchObject({
+				id: 1,
+				column: "name",
+			});
+
+			store.init({
+				data,
+				columns: [
+					columns[0],
+					{
+						...columns[1],
+						editor: (row: IRow) => (row.id === 1 ? null : "text"),
+					},
+				],
+			});
+			expect(store.getState().editor).toBe(null);
+		});
+
+		test("keeps editor when the cell stays editable", () => {
+			const { data, columns } = initEditable("text");
+			store.in.exec("open-editor", { id: 2, column: "name" });
+
+			store.init({
+				data,
+				columns: [
+					columns[0],
+					{
+						...columns[1],
+						editor: (row: IRow) => (row.id === 1 ? null : "text"),
+					},
+				],
+			});
+			expect(store.getState().editor).toMatchObject({
+				id: 2,
+				column: "name",
+			});
+		});
+
+		test("closes editor when row data makes the cell non-editable", () => {
+			initEditable((row: IRow) => (row.locked ? null : "text"));
+			store.in.exec("open-editor", { id: 1, column: "name" });
+			store.in.exec("update-row", { id: 1, row: { locked: true } });
+			expect(store.getState().editor).toBe(null);
+		});
+
+		test("closes editor when its column is hidden", () => {
+			initEditable("text");
+			store.in.exec("open-editor", { id: 1, column: "name" });
+			store.in.exec("hide-column", { id: "name", mode: true });
+			expect(store.getState().editor).toBe(null);
+		});
+
+		test("Tab does not open next editor when an external flag locks the cell", () => {
+			let locked = false;
+			initEditable((row: IRow) =>
+				locked && row.id === 1 ? null : "text"
+			);
+			store.in.exec("open-editor", { id: 1, column: "name" });
+			store.in.exec("focus-cell", { row: 1, column: "name" });
+
+			// columns and data stay the same, so the store is not notified
+			locked = true;
+			expect(store.getState().editor).not.toBe(null);
+
+			store.in.exec("hotkey", {
+				key: "tab",
+				event: { preventDefault: () => {}, target: null } as any,
+				isInput: false,
+			});
+			expect(store.getState().editor).toBe(null);
+		});
+
+		test("Shift+Tab does not open prev editor when an external flag locks the cell", () => {
+			let locked = false;
+			initEditable((row: IRow) =>
+				locked && row.id === 2 ? null : "text"
+			);
+			store.in.exec("open-editor", { id: 2, column: "name" });
+			store.in.exec("editor", { value: "changed" });
+			locked = true;
+
+			store.in.exec("hotkey", {
+				key: "shift+tab",
+				event: { preventDefault: () => {}, target: null } as any,
+				isInput: false,
+			});
+			expect(store.getState().editor).toBe(null);
+			expect(store.getRow(2).name).toBe("Row 2");
+		});
+
+		test("Tab does not open next editor after the cell became non-editable", () => {
+			const { data, columns } = initEditable("text");
+			store.in.exec("open-editor", { id: 1, column: "name" });
+			store.init({
+				data,
+				columns: [
+					columns[0],
+					{
+						...columns[1],
+						editor: (row: IRow) => (row.id === 1 ? null : "text"),
+					},
+				],
+			});
+			store.in.exec("hotkey", {
+				key: "tab",
+				event: { preventDefault: () => {}, target: null } as any,
+				isInput: false,
+			});
+			expect(store.getState().editor).toBe(null);
 		});
 	});
 

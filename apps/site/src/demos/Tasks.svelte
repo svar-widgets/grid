@@ -106,7 +106,7 @@
 			id: "cost",
 			header: [{ text: "Est. cost", rowspan: 2 }],
 			footer: [{ cell: BudgetFooterCell }],
-			width: 200,
+			width: 150,
 			template: v => formatMoney(v),
 			editor: leafEditor({ type: "text", config: { type: "number" } }),
 			setter: (row, value) => {

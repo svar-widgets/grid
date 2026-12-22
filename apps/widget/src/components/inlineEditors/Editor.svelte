@@ -80,8 +80,15 @@
 		// a string, an editor config, or a function that returns one of them
 		let editor: any = column.editor;
 		if (typeof editor === "function") editor = editor(row, column);
+		if (!editor) return null;
 		let type = typeof editor === "string" ? editor : editor.type;
 		return editors[type];
+	});
+
+	$effect(() => {
+		if (!SvelteComponent && $editor) {
+			api.exec("close-editor", { ignore: true });
+		}
 	});
 </script>
 
@@ -98,13 +105,15 @@
 	tabindex="-1"
 	onkeydown={keyHandler}
 >
-	<SvelteComponent
-		editor={$editor}
-		onsave={save}
-		onapply={updateValue}
-		oncancel={cancel}
-		onaction={({ action, data }: ICellAction) => api.exec(action, data)}
-	/>
+	{#if SvelteComponent}
+		<SvelteComponent
+			editor={$editor}
+			onsave={save}
+			onapply={updateValue}
+			oncancel={cancel}
+			onaction={({ action, data }: ICellAction) => api.exec(action, data)}
+		/>
+	{/if}
 </div>
 
 <style>

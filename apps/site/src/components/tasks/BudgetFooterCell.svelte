@@ -16,7 +16,7 @@
 </script>
 
 <div class="budget">
-	Total Budget: <strong>{formatMoney(total)}</strong>
+	Total: <strong>{formatMoney(total)}</strong>
 </div>
 
 <style>

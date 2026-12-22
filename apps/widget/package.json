@@ -1,6 +1,6 @@
 {
 	"name": "@svar-ui/svelte-grid",
-	"version": "2.7.7",
+	"version": "2.7.8",
 	"description": "A fast, feature-rich Svelte DataGrid component",
 	"keywords": [
 		"data grid",

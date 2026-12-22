@@ -131,6 +131,16 @@ export default class DataStore extends Store<IData> {
 						);
 					},
 				},
+				// Close the editor if its cell is no longer editable
+				{
+					in: ["columns", "data"],
+					out: ["editor"],
+					exec: (ctx: TDataConfig) => {
+						if (this.isEditorStale()) {
+							this.setState({ editor: null }, ctx);
+						}
+					},
+				},
 			],
 			{
 				// data initializers
@@ -718,6 +728,10 @@ export default class DataStore extends Store<IData> {
 						break;
 					}
 					case "tab": {
+						if (this.isEditorStale()) {
+							this.in.exec("close-editor", { ignore: true });
+						}
+
 						const { editor, focusCell, select } = this.getState();
 						if (editor) {
 							event.preventDefault();
@@ -755,6 +769,10 @@ export default class DataStore extends Store<IData> {
 						break;
 					}
 					case "shift+tab": {
+						if (this.isEditorStale()) {
+							this.in.exec("close-editor", { ignore: true });
+						}
+
 						const { editor, focusCell, select } = this.getState();
 						if (editor) {
 							event.preventDefault();
@@ -1167,6 +1185,15 @@ export default class DataStore extends Store<IData> {
 		if (!editor || hidden) return false;
 		if (typeof editor === "function") return editor(row, column);
 		return true;
+	}
+
+	// Check if the open editor's cell no longer exists or is no longer editable
+	isEditorStale(): boolean {
+		const { editor } = this.getState();
+		if (!editor) return false;
+		const row = this.getRow(editor.id);
+		const column = this.getColumn(editor.column);
+		return !row || !column || !this.isCellEditable(row, column);
 	}
 
 	getNextEditor(row: IRow, column?: IColumn): IColumn {
