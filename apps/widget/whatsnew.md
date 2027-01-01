@@ -87,7 +87,7 @@
 
 ### Updates
 
-- Extra Tooltip settings: arrow, delay, at, overlow, etc
+- Extra Tooltip settings: arrow, delay, at, overflow, etc
 - Ability to set input type for "text" editor
 
 ### Fixes
@@ -310,7 +310,7 @@
 
 ## 1.2.3
 
-- Usiing core@1.2.3
+- Using core@1.2.3
 
 ## 1.2.0
 
